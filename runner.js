@@ -1,11 +1,13 @@
-import { readFile, writeFile, rename, rm } from 'node:fs/promises'
+import { readFile, writeFile, rename, rm, mkdir } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { loadJourney } from './journey.js'
 
 try {
   const args = process.argv.slice(2)
   const validate = args[0] === '--validate'
-  if (validate) args.shift()
+  const pages = args[0] === '--pages'
+  if (validate || pages) args.shift()
+  if (pages && args.length) throw Error('Pages uses the bundled public demo')
   if (args.length > 1) throw Error('Expected one optional journey path')
   const journey = await loadJourney(args[0] ?? 'journeys/popover.json')
   if (validate) console.log('Valid journey:', journey.title)
@@ -14,12 +16,14 @@ try {
     const runs = await capture(journey)
     const template = await readFile(new URL('./viewer.html', import.meta.url), 'utf8')
     const data = JSON.stringify({journey, runs}).replaceAll('<', '\\u003c')
+    const output = pages ? 'docs/index.html' : 'replay.html'
+    if (pages) await mkdir('docs', {recursive:true})
     const temp = randomUUID() + '.tmp'
     try {
       await writeFile(temp, template.replace('/*REPLAY_DATA*/', () => data))
-      await rename(temp, 'replay.html')
+      await rename(temp, output)
     } finally { await rm(temp, {force:true}) }
     for (const run of runs) console.log(run.version, run.frames.map(f => f.pass ? 'Pass' : 'Fail').join(' / '))
-    console.log('Saved replay.html')
+    console.log('Saved', output)
   }
 } catch (error) { console.error(error.message); process.exitCode = 1 }

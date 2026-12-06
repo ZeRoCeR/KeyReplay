@@ -13,6 +13,8 @@ Turn a keyboard bug report into an editable journey, then capture both versions 
 
 The Agents Window discovers the skill in `.cursor/skills/keyreplay/`. The Terminal UI uses `.grok/skills/keyreplay/`. The test suite compares both copies. [Agents Window skills](https://docs.grok.com/build/agents-window/help/customization/skills)
 
+In a maintainer-run Windows desktop test, screenshots showed the skill generating an editable journey and the runner exporting a replay. The final Tab closed the old panel and moved focus inside the fixed panel.
+
 ## Windows quick start
 
 Use Node.js 22.12+ and PowerShell in the repository folder. Setup needs Internet access.
@@ -51,3 +53,9 @@ npm.cmd test
 ```
 
 Each successful capture replaces replay.html. Copy or rename it to keep a particular run. The file opens locally without a server, login, CDN or API. The test captures the demo three times, opens each exported file in offline Chromium, and checks the observed results and navigation. The runner uses a temporary loopback Vite server only during capture.
+
+## Static demo for GitHub Pages
+
+Open [the captured replay](docs/index.html) locally after cloning, or rebuild it with `npm.cmd run pages` after setup. This command always captures the bundled public journey and writes a standalone page to `docs/index.html`. It preserves your working replay.
+
+To publish an approved repository, push the reviewed branch and select **Settings → Pages → Deploy from a branch → main → /docs → Save**. The committed page works under the repository URL without a build service. [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

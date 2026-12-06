@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "demo": "node runner.js",
+    "pages": "node runner.js --pages",
     "validate": "node runner.js --validate",
     "test": "node verify.js"
   },
