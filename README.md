@@ -1,23 +1,28 @@
-# KeyReplay 0.1
+# KeyReplay
 
-Turn a keyboard bug report into an editable journey, then capture both versions of a component in Chromium. The export is one HTML file with embedded screenshots and synchronized controls.
+KeyReplay turns a written keyboard bug report into an editable journey. Run it across two component versions to see exactly where keyboard focus goes.
 
-## Use Grok Build on Windows
+**[Open the interactive demo](https://zerocer.github.io/KeyReplay/)**
 
-1. Open Grok Build from Start. In the Agents Window, open the local KeyReplay repository folder as your project.
-2. Start a local agent chat in that project. Type `/keyreplay` and select the workspace skill. Append the report below and send it.
-3. Review the new JSON file under `journeys/`. From PowerShell in this folder, run `npm.cmd run validate -- journeys/NAME.json` and then `npm.cmd run demo -- journeys/NAME.json`, replacing NAME with the generated filename.
-4. Open the result with `Start-Process .\replay.html`. For first-time setup, install the dependencies and Chromium as shown below.
+![KeyReplay comparing keyboard focus before and after the popover fix](docs/demo.png)
 
-**Demo report:** When I Tab to Open, press Enter, then Tab again, focus should move to Inside and the panel should stay open.
+## How it works
 
-The Agents Window discovers the skill in `.cursor/skills/keyreplay/`. The Terminal UI uses `.grok/skills/keyreplay/`. The test suite compares both copies. [Agents Window skills](https://docs.grok.com/build/agents-window/help/customization/skills)
+1. Describe the keys you pressed and what you expected. For example, “Tab to Open, press Enter, then press Tab. Focus should move to Inside and the panel should stay open.”
+2. Use `/keyreplay` in Grok Build to draft a JSON journey. Review the expected focus and panel state for each key.
+3. The runner presses those keys in Chromium against both versions. It prints each observation and saves screenshots in a single offline Before/After replay.
 
-In a maintainer-run Windows desktop test, screenshots showed the skill generating an editable journey and the runner exporting a replay. The final Tab closed the old panel and moved focus inside the fixed panel.
+The demo uses a portalled Popover from Headless UI React. On the final Tab, 2.0.3 closes the panel and focus returns to the document. With 2.0.4, focus moves to Inside while the panel stays open. See [upstream PR #3239](https://github.com/tailwindlabs/headlessui/pull/3239) and the [React changelog](https://github.com/tailwindlabs/headlessui/blob/main/packages/%40headlessui-react/CHANGELOG.md).
 
-## Windows quick start
+## Grok Build
 
-Use Node.js 22.12+ and PowerShell in the repository folder. Setup needs Internet access.
+Open this repository as a local project in the Agents Window. Start a chat, select `/keyreplay`, append your report and send it. The desktop skill lives in `.cursor/skills/keyreplay/`; the Terminal UI finds the same instructions in `.grok/skills/keyreplay/`. You can also edit a copy of `journeys/popover.json` by hand.
+
+![Grok Build reporting the keyboard journey and its replay results](docs/grok-build.png)
+
+## Run the demo
+
+From PowerShell in the project folder, use Node.js 22.12 or newer. The initial setup downloads dependencies and Chromium.
 
 ```powershell
 npm.cmd ci
@@ -26,19 +31,20 @@ npm.cmd run demo
 Start-Process .\replay.html
 ```
 
-Choose **Next** twice or use the left and right arrow keys. Tab and Enter operate the buttons. The blue outline shows keyboard focus. When the document itself has focus, the capture has no focused button.
+The replay opens at the first failing step, or step 1 if every expectation passed. Use Previous, Next or the left and right arrow keys to review earlier and later frames. **Jump to difference** returns to the first failure. **Copy link to this step** includes the step number, such as `#step=1`. A file link opens on a machine where the file exists. To share an offline replay with someone else, send the HTML file.
 
-## Demo
+## Commands and journey format
 
-“When I Tab to Open, press Enter, then Tab again, focus should move to Inside and the panel should stay open.”
+```powershell
+npm.cmd run validate -- journeys/popover.json
+npm.cmd run demo -- journeys/popover.json
+npm.cmd test
+npm.cmd run pages
+```
 
-The demo uses the same portalled Popover fixture, key sequence and expected state with Headless UI React 2.0.3 and 2.0.4. A failing frame records a behavioral mismatch. The runner exits successfully when capture and export succeed. [Upstream fix](https://github.com/tailwindlabs/headlessui/pull/3239) · [React changelog](https://github.com/tailwindlabs/headlessui/blob/main/packages/%40headlessui-react/CHANGELOG.md)
+Demo writes `replay.html`. Pages captures the bundled journey in `docs/index.html`. Both embed their screenshots. A Fail means the recorded state differed from the expectation; a successful capture still exports the replay.
 
-## Draft a journey
-
-In the Grok Build Terminal UI, open this repository and enter `/keyreplay` followed by the report above. The repository skill drafts a separate JSON journey for the existing fixture. You can also copy and edit `journeys/popover.json` directly. See the [TUI skill format](https://docs.grok.com/build/features/skills-plugins-marketplaces).
-
-Each file contains exactly `fixture` (popover), `title` (1–100 characters with visible text), and `steps` (1–32). Each step requires exactly three strings.
+Each journey has a `fixture` of `popover`, a nonblank `title` of up to 100 characters and 1–32 `steps`. Each step has exactly these fields.
 
 | Field | Allowed values |
 | --- | --- |
@@ -46,16 +52,6 @@ Each file contains exactly `fixture` (popover), `title` (1–100 characters with
 | focus | Open, Inside, After, Document |
 | panel | open, closed |
 
-```powershell
-npm.cmd run validate -- journeys/popover.json
-npm.cmd run demo -- journeys/popover.json
-npm.cmd test
-```
+## Current scope & Next
 
-Each successful capture replaces replay.html. Copy or rename it to keep a particular run. The file opens locally without a server, login, CDN or API. The test captures the demo three times, opens each exported file in offline Chromium, and checks the observed results and navigation. The runner uses a temporary loopback Vite server only during capture.
-
-## Static demo for GitHub Pages
-
-Open [the captured replay](docs/index.html) locally after cloning, or rebuild it with `npm.cmd run pages` after setup. This command always captures the bundled public journey and writes a standalone page to `docs/index.html`. It preserves your working replay.
-
-To publish an approved repository, push the reviewed branch and select **Settings → Pages → Deploy from a branch → main → /docs → Save**. The committed page works under the repository URL without a build service. [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+Today the runner supports one `@headlessui/react` Popover fixture. Support for arbitrary local URLs and builds, and for arrow keys as recorded journey inputs, is planned. Arrow keys already work for navigating a captured replay.
