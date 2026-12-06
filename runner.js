@@ -23,7 +23,13 @@ try {
       await writeFile(temp, template.replace('/*REPLAY_DATA*/', () => data))
       await rename(temp, output)
     } finally { await rm(temp, {force:true}) }
-    for (const run of runs) console.log(run.version, run.frames.map(f => f.pass ? 'Pass' : 'Fail').join(' / '))
+    for (const [i, step] of journey.steps.entries()) {
+      console.log('Step %d | %s | Expected focus %s, panel %s', i + 1, step.key, step.focus, step.panel)
+      for (const run of runs) {
+        const {actual, pass} = run.frames[i]
+        console.log('  %s | Focus %s, panel %s | %s', run.version, actual.focus, actual.panel, pass ? 'Pass' : 'Fail')
+      }
+    }
     console.log('Saved', output)
   }
 } catch (error) { console.error(error.message); process.exitCode = 1 }
