@@ -6,7 +6,10 @@ function fields(value, names, where) {
     throw Error(where + ' requires exactly ' + names.join(', '))
 }
 export async function loadJourney(path) {
-  const journey = JSON.parse(await readFile(path, 'utf8'))
+  return validateJourney(JSON.parse(await readFile(path, 'utf8')))
+}
+
+export function validateJourney(journey) {
   fields(journey, ['fixture', 'title', 'steps'], 'Journey')
   if (journey.fixture !== 'popover' || typeof journey.title !== 'string' ||
       !journey.title.trim() || journey.title.length > 100) throw Error('Invalid fixture or title')
