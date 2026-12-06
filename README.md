@@ -2,6 +2,17 @@
 
 Turn a keyboard bug report into an editable journey, then capture both versions of a component in Chromium. The export is one HTML file with embedded screenshots and synchronized controls.
 
+## Use Grok Build on Windows
+
+1. Open Grok Build from Start. In the Agents Window, open the local KeyReplay repository folder as your project.
+2. Start a local agent chat in that project. Type `/keyreplay` and select the workspace skill. Append the report below and send it.
+3. Review the new JSON file under `journeys/`. From PowerShell in this folder, run `npm.cmd run validate -- journeys/NAME.json` and then `npm.cmd run demo -- journeys/NAME.json`, replacing NAME with the generated filename.
+4. Open the result with `Start-Process .\replay.html`. For first-time setup, install the dependencies and Chromium as shown below.
+
+**Demo report:** When I Tab to Open, press Enter, then Tab again, focus should move to Inside and the panel should stay open.
+
+The Agents Window discovers the skill in `.cursor/skills/keyreplay/`. The Terminal UI uses `.grok/skills/keyreplay/`. The test suite compares both copies. [Agents Window skills](https://docs.grok.com/build/agents-window/help/customization/skills)
+
 ## Windows quick start
 
 Use Node.js 22.12+ and PowerShell in the repository folder. Setup needs Internet access.

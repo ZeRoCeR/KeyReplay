@@ -1,9 +1,14 @@
+import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { validateJourney, loadJourney } from './journey.js'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
+
+const desktopSkill = await readFile('.cursor/skills/keyreplay/SKILL.md', 'utf8')
+const terminalSkill = await readFile('.grok/skills/keyreplay/SKILL.md', 'utf8')
+assert.equal(desktopSkill, terminalSkill, 'Grok Build skill copies must match')
 
 const sample = await loadJourney('journeys/popover.json')
 for (const invalid of [{...sample,url:'https://example.org'}, {...sample,steps:[]},
