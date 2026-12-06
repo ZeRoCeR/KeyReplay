@@ -1,0 +1,21 @@
+{
+  "fixture": "popover",
+  "title": "Tab into the open panel",
+  "steps": [
+    {
+      "key": "Tab",
+      "focus": "Open",
+      "panel": "closed"
+    },
+    {
+      "key": "Enter",
+      "focus": "Open",
+      "panel": "open"
+    },
+    {
+      "key": "Tab",
+      "focus": "Inside",
+      "panel": "open"
+    }
+  ]
+}
